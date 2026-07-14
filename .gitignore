@@ -2,3 +2,14 @@
 *.tmp
 Thumbs.db
 Desktop.ini
+
+# Local research/cache exports that should not be published.
+02_Working_Files/zotero_fulltext_*.txt
+02_Working_Files/*_feishu_bitable_import_seed.xlsx
+
+# Feishu auth/debug artifacts.
+04_Outputs/*feishu_auth_qrcode*.png
+04_Outputs/*Feishu_Form_Publish_Result*.json
+
+# Local duplicate/export scratch files.
+04_Outputs/0713-*.docx

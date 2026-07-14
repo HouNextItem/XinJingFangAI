@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>心镜方AI Concept Prototype v2</title>
+  <style>
+    :root {
+      --paper: #f7f0e6;
+      --paper-soft: #fbf7f0;
+      --ink: #261f18;
+      --muted: #766c60;
+      --line: rgba(38, 31, 24, 0.12);
+      --terracotta: #c96f45;
+      --terracotta-deep: #9d4f32;
+      --herb: #536f55;
+      --herb-soft: #dfe8d7;
+      --gold: #b98c3e;
+      --cream: rgba(255, 252, 246, 0.76);
+      --white: rgba(255, 255, 255, 0.82);
+      --shadow: 0 24px 80px rgba(67, 45, 29, 0.14);
+      --radius-lg: 32px;
+      --radius-md: 22px;
+      --radius-sm: 15px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Georgia", "Songti SC", "Noto Serif SC", "Microsoft YaHei", serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(201, 111, 69, 0.18), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(83, 111, 85, 0.18), transparent 27%),
+        radial-gradient(circle at 50% 100%, rgba(185, 140, 62, 0.14), transparent 30%),
+        linear-gradient(180deg, #fbf6ed 0%, #f2e7d7 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image:
+        linear-gradient(rgba(38, 31, 24, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(38, 31, 24, 0.04) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(180deg, black, transparent 78%);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      max-width: 760px;
+      margin-top: 18px;
+      font-size: clamp(42px, 7vw, 86px);
+      line-height: 0.96;
+      letter-spacing: -0.06em;
+    }
+
+    h2 {
+      font-size: clamp(24px, 3vw, 38px);
+      letter-spacing: -0.035em;
+    }
+
+    h3 {
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.75;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1240px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 252, 246, 0.68);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 12px 38px rgba(67, 45, 29, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fffaf2;
+      background:
+        radial-gradient(circle at 35% 32%, #e6b184 0 16%, transparent 17%),
+        conic-gradient(from 35deg, var(--terracotta), var(--herb), var(--gold), var(--terracotta));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+    }
+
+    .nav-links span,
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: rgba(255,255,255,0.48);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: clamp(28px, 5vw, 58px);
+      background:
+        linear-gradient(135deg, rgba(255,252,246,0.9), rgba(247,240,230,0.64)),
+        radial-gradient(circle at 86% 20%, rgba(201,111,69,0.17), transparent 28%);
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "五志";
+      position: absolute;
+      right: clamp(22px, 6vw, 74px);
+      bottom: -28px;
+      color: rgba(83, 111, 85, 0.08);
+      font-size: clamp(96px, 20vw, 210px);
+      font-weight: 900;
+      letter-spacing: -0.16em;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.16fr) minmax(310px, 0.84fr);
+      gap: 34px;
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 420px;
+    }
+
+    .lead {
+      max-width: 720px;
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 13px 18px;
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      color: #fffaf2;
+      background: linear-gradient(135deg, var(--ink), #5d4030);
+      box-shadow: 0 16px 42px rgba(38, 31, 24, 0.22);
+    }
+
+    .btn-secondary {
+      color: var(--ink);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.66);
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .metric {
+      padding: 16px;
+      border: 1px solid rgba(38, 31, 24, 0.1);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.5);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      letter-spacing: -0.03em;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .assistant-card {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 420px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--herb);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--herb);
+      box-shadow: 0 0 0 5px rgba(83, 111, 85, 0.12);
+    }
+
+    .chat {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .bubble {
+      width: fit-content;
+      max-width: 86%;
+      padding: 12px 14px;
+      border-radius: 17px;
+      line-height: 1.62;
+      font-size: 14px;
+    }
+
+    .bubble.ai {
+      color: var(--ink);
+      background: #fffaf2;
+      border: 1px solid rgba(38, 31, 24, 0.08);
+    }
+
+    .bubble.user {
+      align-self: flex-end;
+      color: #fffaf2;
+      background: linear-gradient(135deg, var(--herb), #3f5d46);
+    }
+
+    .quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 18px 18px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .quick-replies button {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 11px;
+      color: var(--ink);
+      background: rgba(255,255,255,0.58);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .section {
+      margin-top: 22px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      background: rgba(255, 252, 246, 0.68);
+      box-shadow: 0 18px 56px rgba(67, 45, 29, 0.09);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      color: var(--terracotta-deep);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .mini-survey {
+      display: grid;
+      gap: 14px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .question {
+      padding: 16px;
+      border: 1px solid rgba(38,31,24,0.09);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.52);
+    }
+
+    .question-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--terracotta);
+    }
+
+    .scale {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .profile-card {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .score-orbit {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at center, #fffaf2 0 46%, transparent 47%),
+        conic-gradient(var(--terracotta) calc(var(--score) * 1%), rgba(38,31,24,0.1) 0);
+      box-shadow: inset 0 0 0 1px rgba(38,31,24,0.08);
+    }
+
+    .score-orbit::before,
+    .score-orbit::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(83,111,85,0.2);
+    }
+
+    .score-orbit::before { inset: 18px; }
+    .score-orbit::after { inset: -9px; }
+
+    .score-core {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: rgba(255,255,255,0.88);
+      border: 1px solid rgba(38,31,24,0.1);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .score-core strong {
+      display: block;
+      font-size: 38px;
+      letter-spacing: -0.06em;
+    }
+
+    .score-core span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .axis-list {
+      display: grid;
+      gap: 13px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .axis-row {
+      display: grid;
+      grid-template-columns: 86px 1fr 42px;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .bar {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(38,31,24,0.08);
+    }
+
+    .bar i {
+      display: block;
+      width: 50%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--herb), var(--terracotta));
+      transition: width 300ms ease;
+    }
+
+    .insight {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid rgba(201,111,69,0.18);
+      border-radius: 18px;
+      background: rgba(201,111,69,0.08);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .agent {
+      position: relative;
+      min-height: 196px;
+      padding: 18px;
+      border: 1px solid rgba(38,31,24,0.1);
+      border-radius: 22px;
+      background: rgba(255,255,255,0.54);
+      overflow: hidden;
+    }
+
+    .agent::after {
+      content: attr(data-index);
+      position: absolute;
+      right: -4px;
+      bottom: -28px;
+      color: rgba(38,31,24,0.055);
+      font-size: 90px;
+      font-weight: 900;
+      font-family: "Segoe UI", sans-serif;
+      letter-spacing: -0.09em;
+    }
+
+    .agent h3 {
+      margin-bottom: 10px;
+    }
+
+    .agent p {
+      font-size: 13px;
+    }
+
+    .agent small {
+      display: inline-flex;
+      margin-top: 14px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: var(--terracotta-deep);
+      background: rgba(201,111,69,0.1);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-weight: 700;
+    }
+
+    .knowledge-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .data-card {
+      padding: 16px;
+      border: 1px solid rgba(38,31,24,0.09);
+      border-radius: 19px;
+      background: rgba(255,255,255,0.52);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .data-card strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .data-card ul {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .advice-list {
+      display: grid;
+      gap: 12px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .advice-list li {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 14px;
+      border: 1px solid rgba(38,31,24,0.09);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.56);
+    }
+
+    .advice-list b {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #fffaf2;
+      background: var(--terracotta);
+      font-size: 13px;
+    }
+
+    .advice-list span {
+      display: block;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+    }
+
+    @media (max-width: 1020px) {
+      .hero-grid,
+      .section-grid,
+      .profile-card {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy {
+        min-height: auto;
+      }
+
+      .metric-row,
+      .pipeline {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .score-orbit {
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 22px, 1240px);
+        padding-top: 14px;
+      }
+
+      .nav {
+        align-items: flex-start;
+        border-radius: 24px;
+        flex-direction: column;
+      }
+
+      .nav-links {
+        justify-content: flex-start;
+      }
+
+      .hero,
+      .panel {
+        border-radius: 24px;
+        padding: 20px;
+      }
+
+      .metric-row,
+      .pipeline,
+      .knowledge-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .axis-row {
+        grid-template-columns: 72px 1fr 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="nav">
+      <div class="brand">
+        <div class="brand-mark">心</div>
+        <span>心镜方AI · ShenMirror AI</span>
+      </div>
+      <div class="nav-links">
+        <span>预调研问卷</span>
+        <span>指标画像</span>
+        <span>多 Agent</span>
+        <span>知识库</span>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div>
+            <span class="chip">AI Psychology Support Prototype</span>
+            <h1>把焦虑测评变成可解释、可行动的学生心理画像。</h1>
+            <p class="lead">心镜方AI面向大学生焦虑识别与分层干预，通过“问卷预调研 - 指标构建 - 多 Agent 分析 - 知识库建议”的闭环，展示一个可以继续接入后端、数据库与 RAG 的产品原型。</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="demoBtn">生成一次演示画像</button>
+              <button class="btn btn-secondary" id="calmBtn">模拟轻度状态</button>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div class="metric"><strong>63</strong><span>预调研问卷题项</span></div>
+            <div class="metric"><strong>5</strong><span>模块：基础/情境/情志/时代/产品</span></div>
+            <div class="metric"><strong>4</strong><span>Agent：测评/画像/干预/督导</span></div>
+            <div class="metric"><strong>700+</strong><span>后续正式样本目标</span></div>
+          </div>
+        </div>
+
+        <aside class="assistant-card">
+          <div class="card-head">
+            <div>
+              <h3>对话窗口预留</h3>
+              <p style="font-size:12px;">未来接入后端 Agent 与知识库</p>
+            </div>
+            <div class="status">Online</div>
+          </div>
+          <div class="chat" id="chatBox">
+            <div class="bubble ai">你可以先完成一个轻量测评。我会把结果转成情境焦虑、情志状态和数字时代压力画像。</div>
+            <div class="bubble user">我最近总是担心学业和未来，也刷手机刷到更焦虑。</div>
+            <div class="bubble ai">我会先识别主要压力来源，再给出非诊断性的调节建议。如果出现高风险信号，会优先提示现实支持资源。</div>
+          </div>
+          <div class="quick-replies">
+            <button data-message="我想看看自己的焦虑画像">查看焦虑画像</button>
+            <button data-message="给我一个今晚能做的建议">今晚建议</button>
+            <button data-message="这个产品怎么用多Agent实现">多Agent说明</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Mini Survey</div>
+            <h2>展示版测评入口</h2>
+          </div>
+          <span class="chip">不展示完整问卷</span>
+        </div>
+        <p style="margin-bottom:16px;">正式问卷用于预调研和指标构建；这里仅保留 3 个示例题，帮助面试官快速理解输入形式。</p>
+        <div class="mini-survey">
+          <div class="question">
+            <div class="question-row">
+              <span>一想到未来发展和选择，我的内心会很烦乱。</span>
+              <strong id="studyValue">4</strong>
+            </div>
+            <input id="study" type="range" min="1" max="5" value="4">
+            <div class="scale"><span>1 非常不同意</span><span>5 非常同意</span></div>
+          </div>
+          <div class="question">
+            <div class="question-row">
+              <span>夜深时我容易陷入反复思考，难以停止。</span>
+              <strong id="thoughtValue">4</strong>
+            </div>
+            <input id="thought" type="range" min="1" max="5" value="4">
+            <div class="scale"><span>1 非常不同意</span><span>5 非常同意</span></div>
+          </div>
+          <div class="question">
+            <div class="question-row">
+              <span>面对大量信息时，我会出现“越看越焦虑”的情况。</span>
+              <strong id="digitalValue">5</strong>
+            </div>
+            <input id="digital" type="range" min="1" max="5" value="5">
+            <div class="scale"><span>1 非常不同意</span><span>5 非常同意</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Dynamic Profile</div>
+            <h2>分层指标画像</h2>
+          </div>
+          <span class="chip" id="riskChip">中高压力</span>
+        </div>
+        <div class="profile-card">
+          <div class="score-orbit" id="scoreOrbit" style="--score:72;">
+            <div class="score-core">
+              <div>
+                <strong id="scoreNumber">72</strong>
+                <span>综合压力分</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="axis-list">
+              <div class="axis-row">
+                <span>情境焦虑</span>
+                <div class="bar"><i id="sceneBar"></i></div>
+                <strong id="sceneScore">68</strong>
+              </div>
+              <div class="axis-row">
+                <span>情志状态</span>
+                <div class="bar"><i id="emotionBar"></i></div>
+                <strong id="emotionScore">74</strong>
+              </div>
+              <div class="axis-row">
+                <span>时代压力</span>
+                <div class="bar"><i id="eraBar"></i></div>
+                <strong id="eraScore">84</strong>
+              </div>
+            </div>
+            <div class="insight" id="profileInsight">当前画像偏向“思虑反复 + 数字内耗 + 未来不确定压力”。建议优先做睡前信息节律管理和担忧拆解。</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Agent Workflow</div>
+            <h2>多 Agent 协同闭环</h2>
+          </div>
+          <span class="chip">后端技术预留</span>
+        </div>
+        <div class="pipeline">
+          <div class="agent" data-index="01">
+            <h3>测评 Agent</h3>
+            <p>读取问卷结果与对话输入，计算情境焦虑、情志状态和时代压力的基础分。</p>
+            <small>输入结构化</small>
+          </div>
+          <div class="agent" data-index="02">
+            <h3>画像 Agent</h3>
+            <p>把分数转为可解释标签，例如学业压力、思虑反复、数字内耗和比较焦虑。</p>
+            <small>指标画像</small>
+          </div>
+          <div class="agent" data-index="03">
+            <h3>干预 Agent</h3>
+            <p>调用中医五志、CBT、放松训练等知识库内容，生成可执行建议卡片。</p>
+            <small>RAG 建议</small>
+          </div>
+          <div class="agent" data-index="04">
+            <h3>督导 Agent</h3>
+            <p>识别高风险边界，必要时触发安全提示、线下支持和校园资源转介。</p>
+            <small>安全兜底</small>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section section-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Knowledge & Data</div>
+            <h2>知识库和数据库预留</h2>
+          </div>
+        </div>
+        <div class="knowledge-grid">
+          <div class="data-card">
+            <strong>知识库</strong>
+            <ul>
+              <li>中医五志：怒、喜、思、忧、恐</li>
+              <li>情绪调节：呼吸、睡眠、行为激活</li>
+              <li>心理支持：CBT 担忧拆解与安全文案</li>
+              <li>校园资源：心理中心与转介提示</li>
+            </ul>
+          </div>
+          <div class="data-card">
+            <strong>数据库</strong>
+            <ul>
+              <li>问卷答卷与质量控制</li>
+              <li>指标分数与画像标签</li>
+              <li>Agent 输出日志</li>
+              <li>后续社媒文本挖掘结果</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Suggested Output</div>
+            <h2>个性化建议展示</h2>
+          </div>
+          <span class="chip">非诊断性支持</span>
+        </div>
+        <ul class="advice-list" id="adviceList">
+          <li><b>1</b><div><strong>先降低夜间信息刺激</strong><span>睡前 30 分钟停止短视频和高密度信息流，把“还没解决的事”写成明天第一步。</span></div></li>
+          <li><b>2</b><div><strong>把担忧拆成事实和推测</strong><span>如果反复想未来失败，可以分成“已发生事实、我在推测什么、今天能做什么”。</span></div></li>
+          <li><b>3</b><div><strong>用五志标签表达状态</strong><span>当前更接近“思”偏重，不做中医诊断，只用于帮助用户理解自己为何停不下来地想。</span></div></li>
+        </ul>
+      </article>
+    </section>
+
+    <p class="footer-note">演示版用于产品方案展示，不构成医学诊断或心理咨询服务。真实上线需接入风险审核、隐私保护与专业转介机制。</p>
+  </main>
+
+  <script>
+    const sliders = {
+      study: document.getElementById("study"),
+      thought: document.getElementById("thought"),
+      digital: document.getElementById("digital")
+    };
+
+    const valueLabels = {
+      study: document.getElementById("studyValue"),
+      thought: document.getElementById("thoughtValue"),
+      digital: document.getElementById("digitalValue")
+    };
+
+    const scoreOrbit = document.getElementById("scoreOrbit");
+    const scoreNumber = document.getElementById("scoreNumber");
+    const riskChip = document.getElementById("riskChip");
+    const profileInsight = document.getElementById("profileInsight");
+    const sceneBar = document.getElementById("sceneBar");
+    const emotionBar = document.getElementById("emotionBar");
+    const eraBar = document.getElementById("eraBar");
+    const sceneScore = document.getElementById("sceneScore");
+    const emotionScore = document.getElementById("emotionScore");
+    const eraScore = document.getElementById("eraScore");
+    const chatBox = document.getElementById("chatBox");
+    const adviceList = document.getElementById("adviceList");
+
+    const adviceByLevel = {
+      calm: [
+        ["1", "保持节律观察", "当前状态偏轻，建议保留 3 天情绪记录，观察焦虑触发情境。"],
+        ["2", "减少被动比较", "给社交媒体设定固定结束时间，避免睡前继续刷信息流。"],
+        ["3", "轻量情志调摄", "可以用呼吸放松、散步、音乐等方式帮助情绪回落。"]
+      ],
+      medium: [
+        ["1", "先降低夜间信息刺激", "睡前 30 分钟停止短视频和高密度信息流，把“还没解决的事”写成明天第一步。"],
+        ["2", "把担忧拆成事实和推测", "如果反复想未来失败，可以分成“已发生事实、我在推测什么、今天能做什么”。"],
+        ["3", "用五志标签表达状态", "当前更接近“思”偏重，不做中医诊断，只用于帮助用户理解自己为何停不下来地想。"]
+      ],
+      high: [
+        ["1", "优先启动现实支持", "如果压力明显影响睡眠、进食或学习，应优先联系同学、辅导员或学校心理中心。"],
+        ["2", "缩小到今天的一步", "先做一个可完成动作：离开高刺激环境、喝水、发消息给可信赖的人。"],
+        ["3", "系统保持安全边界", "AI 只提供辅助建议，不能替代专业心理咨询或医疗服务。"]
+      ]
+    };
+
+    function renderAdvice(level) {
+      adviceList.innerHTML = adviceByLevel[level].map(item => `
+        <li><b>${item[0]}</b><div><strong>${item[1]}</strong><span>${item[2]}</span></div></li>
+      `).join("");
+    }
+
+    function addChat(message, role = "user") {
+      const node = document.createElement("div");
+      node.className = `bubble ${role}`;
+      node.textContent = message;
+      chatBox.appendChild(node);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sync() {
+      Object.keys(sliders).forEach(key => {
+        valueLabels[key].textContent = sliders[key].value;
+      });
+
+      const study = Number(sliders.study.value);
+      const thought = Number(sliders.thought.value);
+      const digital = Number(sliders.digital.value);
+
+      const scene = Math.round((study / 5) * 78 + (thought / 5) * 16);
+      const emotion = Math.round((thought / 5) * 80 + (study / 5) * 12);
+      const era = Math.round((digital / 5) * 84 + (study / 5) * 10);
+      const total = Math.min(96, Math.round(scene * 0.34 + emotion * 0.34 + era * 0.32));
+
+      let level = "medium";
+      let label = "中高压力";
+      let insight = "当前画像偏向“思虑反复 + 数字内耗 + 未来不确定压力”。建议优先做睡前信息节律管理和担忧拆解。";
+
+      if (total < 50) {
+        level = "calm";
+        label = "轻度波动";
+        insight = "当前状态偏轻，适合通过情绪记录、睡眠节律和低强度运动维持稳定。";
+      } else if (total >= 78) {
+        level = "high";
+        label = "高压力预警";
+        insight = "当前压力负荷较高，系统应减少泛化陪聊，优先提示现实支持资源与安全边界。";
+      }
+
+      scoreOrbit.style.setProperty("--score", total);
+      scoreNumber.textContent = total;
+      riskChip.textContent = label;
+      profileInsight.textContent = insight;
+
+      sceneBar.style.width = `${scene}%`;
+      emotionBar.style.width = `${emotion}%`;
+      eraBar.style.width = `${era}%`;
+      sceneScore.textContent = scene;
+      emotionScore.textContent = emotion;
+      eraScore.textContent = era;
+      renderAdvice(level);
+    }
+
+    Object.values(sliders).forEach(input => input.addEventListener("input", sync));
+
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      sliders.study.value = 4;
+      sliders.thought.value = 4;
+      sliders.digital.value = 5;
+      sync();
+      addChat("已生成演示画像：主要压力来自未来不确定、思虑反复和数字内耗。", "ai");
+    });
+
+    document.getElementById("calmBtn").addEventListener("click", () => {
+      sliders.study.value = 2;
+      sliders.thought.value = 2;
+      sliders.digital.value = 2;
+      sync();
+      addChat("已切换为轻度状态：适合展示低风险用户的自助调节路径。", "ai");
+    });
+
+    document.querySelectorAll(".quick-replies button").forEach(button => {
+      button.addEventListener("click", () => {
+        addChat(button.dataset.message, "user");
+        const responseMap = {
+          "我想看看自己的焦虑画像": "画像已更新：系统会把问卷结果映射到情境焦虑、情志状态和时代压力三条轴。",
+          "给我一个今晚能做的建议": "今晚建议：先停止高刺激信息流，把担忧写成“事实、推测、明天一步”，再做 3 分钟缓慢呼吸。",
+          "这个产品怎么用多Agent实现": "后端可拆成测评 Agent、画像 Agent、干预 Agent 和督导 Agent，并通过知识库检索降低建议幻觉。"
+        };
+        addChat(responseMap[button.dataset.message], "ai");
+      });
+    });
+
+    sync();
+  </script>
+</body>
+</html>
